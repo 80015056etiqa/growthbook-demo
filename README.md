@@ -28,6 +28,7 @@ Feature Flags allow you to toggle features ON/OFF or assign different variations
 Rules override the default value and allow targeted rollouts.
 
 **Types of rules:**
+
 - **Force Rule** → force specific value for certain users
 - **Rollout Rule** → rollout feature % to users
 - **Experiment Rule** → attach the feature to an A/B test
@@ -59,16 +60,12 @@ Rules manage how users experience different versions of your feature.
 **Example usage in React:**
 
 ```javascript
-import { useFeatureValue } from "@growthbook/growthbook-react";
+import { useFeatureValue } from '@growthbook/growthbook-react';
 
 function MyComponent() {
-  const showNewUI = useFeatureValue("new-ui-feature", false);
-  
-  return (
-    <div>
-      {showNewUI ? <NewUI /> : <OldUI />}
-    </div>
-  );
+	const showNewUI = useFeatureValue('new-ui-feature', false);
+
+	return <div>{showNewUI ? <NewUI /> : <OldUI />}</div>;
 }
 ```
 
@@ -81,6 +78,7 @@ GrowthBook can automatically store your experiment and event data.
 **Link:** [https://app.growthbook.io/data-sources](https://app.growthbook.io/data-sources)
 
 ### Features:
+
 - No SQL required initially
 - Auto-creates event tables
 - Logs experiment exposures
@@ -93,17 +91,17 @@ GrowthBook can automatically store your experiment and event data.
 ### 5.1 Setting up `growthbookTrackingPlugin`
 
 ```javascript
-import { GrowthBook } from "@growthbook/growthbook";
-import { autoAttributesPlugin, growthbookTrackingPlugin } from "@growthbook/growthbook";
+import { GrowthBook } from '@growthbook/growthbook';
+import {
+	autoAttributesPlugin,
+	growthbookTrackingPlugin
+} from '@growthbook/growthbook';
 
 const gb = new GrowthBook({
-  apiHost: "https://cdn.growthbook.io",
-  clientKey: "sdk-Mxb7dpzLWqur10J",
-  enableDevMode: true,
-  plugins: [
-    autoAttributesPlugin(),
-    growthbookTrackingPlugin(),
-  ],
+	apiHost: 'https://cdn.growthbook.io',
+	clientKey: 'sdk-Mxb7dpzLWqur10J',
+	enableDevMode: true,
+	plugins: [autoAttributesPlugin(), growthbookTrackingPlugin()]
 });
 ```
 
@@ -114,8 +112,8 @@ This logs exposure (experiment assignments) into the managed warehouse.
 You can log custom user events:
 
 ```javascript
-gb.logEvent("clicks", {
-  button: "random user",
+gb.logEvent('clicks', {
+	button: 'random user'
 });
 ```
 
@@ -130,10 +128,12 @@ Fact Tables store user events coming from your FE app.
 **Link:** [https://app.growthbook.io/fact-tables](https://app.growthbook.io/fact-tables)
 
 You can set up:
+
 - **Auto Fact Tables** → GrowthBook auto creates tables
 - **Manual Fact Tables** → You define table schema
 
 ### Useful for:
+
 - Click events
 - Page views
 - CTA tracking
@@ -148,6 +148,7 @@ SQL Explorer lets you query your logged events.
 **Link:** [https://app.growthbook.io/sql-explorer](https://app.growthbook.io/sql-explorer)
 
 ### Steps:
+
 1. Select proper data source (Managed Warehouse)
 2. Choose tables (events, experiment exposures)
 3. Write SQL queries to analyze:
@@ -165,6 +166,7 @@ SELECT * FROM events LIMIT 50;
 ### 8.1 ASK AI
 
 GrowthBook includes built-in AI to:
+
 - Explain experiment setup
 - Generate SQL queries
 - Debug feature rules
@@ -172,6 +174,7 @@ GrowthBook includes built-in AI to:
 ### 8.2 GrowthBook Chrome Extension
 
 Allows you to:
+
 - Manage feature flags
 - Switch variations
 - Debug experiments
@@ -196,53 +199,58 @@ Allows you to:
 Below is a complete working implementation of GrowthBook with Feature Flags, Experiments, and Managed Warehouse Tracking.
 
 ```javascript
-import React, { useEffect } from "react";
-import { GrowthBook, GrowthBookProvider, useFeatureValue } from "@growthbook/growthbook-react";
-import { autoAttributesPlugin, growthbookTrackingPlugin } from "@growthbook/growthbook";
+import React, { useEffect } from 'react';
+import {
+	GrowthBook,
+	GrowthBookProvider,
+	useFeatureValue
+} from '@growthbook/growthbook-react';
+import {
+	autoAttributesPlugin,
+	growthbookTrackingPlugin
+} from '@growthbook/growthbook';
 
 // 1. Initialize GrowthBook
 const gb = new GrowthBook({
-  apiHost: "https://cdn.growthbook.io",
-  clientKey: "sdk-Mxb7dpzLWqur10J",
-  enableDevMode: true,
-  plugins: [
-    autoAttributesPlugin(),           // Automatically adds attributes like URL, browser, session
-    growthbookTrackingPlugin(),       // Logs experiment exposure + feature usage to Managed Warehouse
-  ],
+	apiHost: 'https://cdn.growthbook.io',
+	clientKey: 'sdk-Mxb7dpzLWqur10J',
+	enableDevMode: true,
+	plugins: [
+		autoAttributesPlugin(), // Automatically adds attributes like URL, browser, session
+		growthbookTrackingPlugin() // Logs experiment exposure + feature usage to Managed Warehouse
+	]
 });
 
 // 2. Pass User Attributes
 // These attributes are important to ensure proper experiment bucketing
 // Especially: id, loggedIn, device, country, plan
 gb.setAttributes({
-  id: "user_12345",     // REQUIRED for experiment hashing
-  device: "web",
-  country: "IN",
+	id: 'user_12345', // REQUIRED for experiment hashing
+	device: 'web',
+	country: 'IN'
 });
 
 // 3. Application Component
 function App() {
-  return (
-    <GrowthBookProvider growthbook={gb}>
-      <MainUI />
-    </GrowthBookProvider>
-  );
+	return (
+		<GrowthBookProvider growthbook={gb}>
+			<MainUI />
+		</GrowthBookProvider>
+	);
 }
 
 // 4. Consuming a Feature Flag
 function MainUI() {
-  const showNewUI = useFeatureValue("new-ui-feature", false);
+	const showNewUI = useFeatureValue('new-ui-feature', false);
 
-  return (
-    <div>
-      {showNewUI ? <NewUILayout /> : <OldUILayout />}
-      <button
-        onClick={() => gb.logEvent("clicks", { button: "CTA Clicked" })}
-      >
-        Log Event
-      </button>
-    </div>
-  );
+	return (
+		<div>
+			{showNewUI ? <NewUILayout /> : <OldUILayout />}
+			<button onClick={() => gb.logEvent('clicks', { button: 'CTA Clicked' })}>
+				Log Event
+			</button>
+		</div>
+	);
 }
 
 export default App;
@@ -255,6 +263,7 @@ export default App;
 ✅ Experiment exposure is automatically logged via `growthbookTrackingPlugin()`
 
 ✅ Custom events are sent using `gb.logEvent(...)` and appear inside:
+
 - Fact Tables
 - SQL Explorer
 
@@ -265,11 +274,13 @@ export default App;
 ## How to Run This Demo
 
 1. Install dependencies:
+
    ```bash
    npm install
    ```
 
 2. Start the development server:
+
    ```bash
    npm start
    ```
